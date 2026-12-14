@@ -1,0 +1,179 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: companion
+    description: AI, translation, photo-analysis, and voice services for EYEVUE Companion
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /companion/assistant/chat:
+    post:
+      operationId: companionChat
+      tags: [companion]
+      summary: Send a user-approved assistant message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: Assistant response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TextResponse"
+        "400":
+          description: Invalid request
+        "503":
+          description: Provider is not configured
+  /companion/assistant/translate:
+    post:
+      operationId: companionTranslate
+      tags: [companion]
+      summary: Translate user-approved text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranslateRequest"
+      responses:
+        "200":
+          description: Translation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TextResponse"
+        "400":
+          description: Invalid request
+        "503":
+          description: Provider is not configured
+  /companion/assistant/analyze-photo:
+    post:
+      operationId: companionAnalyzePhoto
+      tags: [companion]
+      summary: Analyze a user-selected photo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhotoAnalysisRequest"
+      responses:
+        "200":
+          description: Photo analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TextResponse"
+        "400":
+          description: Invalid request
+        "503":
+          description: Provider is not configured
+  /companion/voice/synthesize:
+    post:
+      operationId: companionSynthesizeVoice
+      tags: [companion]
+      summary: Create speech from user-approved text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoiceRequest"
+      responses:
+        "200":
+          description: Speech audio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AudioResponse"
+        "400":
+          description: Invalid request
+        "503":
+          description: Provider is not configured
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ChatRequest:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      required: [message]
+    TranslateRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        targetLanguage:
+          type: string
+          minLength: 2
+          maxLength: 80
+      required: [text, targetLanguage]
+    PhotoAnalysisRequest:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+          minLength: 1
+          maxLength: 7000000
+        mediaType:
+          type: string
+          enum: [image/jpeg, image/png, image/webp]
+      required: [imageBase64, mediaType]
+    VoiceRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 3000
+      required: [text]
+    TextResponse:
+      type: object
+      properties:
+        text:
+          type: string
+      required: [text]
+    AudioResponse:
+      type: object
+      properties:
+        audioBase64:
+          type: string
+        mediaType:
+          type: string
+      required: [audioBase64, mediaType]
+

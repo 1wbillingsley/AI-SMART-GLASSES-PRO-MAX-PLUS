@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "EYEVUE Companion",
+    "slug": "eyevue-companion",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon_2.png",
+    "scheme": "eyevue-companion",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.eyevue.companion",
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "EYEVUE Companion uses Bluetooth to connect to your CY03-71AA glasses when you choose to scan or reconnect.",
+        "NSPhotoLibraryUsageDescription": "Choose a photo only when you explicitly request AI photo analysis.",
+        "LSApplicationQueriesSchemes": ["waze", "om"]
+      }
+    },
+    "android": {},
+    "web": {
+      "favicon": "./assets/images/icon.png",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-image-picker",
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": false,
+          "modes": ["central"],
+          "bluetoothAlwaysPermission": "Allow EYEVUE Companion to connect to your glasses when you choose."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
